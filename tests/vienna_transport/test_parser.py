@@ -158,11 +158,29 @@ def test_parse_vehicle_overrides_line_when_present(
     assert vehicle.towards == "Bhf. Heiligenstadt S U"
 
 
-def test_parse_unknown_code(parser: ViennaTransportParser) -> None:
-    raw = {
-        "message": {"messageCode": -1, "value": "Some unknown code"},
-    }
-    with pytest.raises(ParserError, match="Unexpected message code"):
+def test_parse_unknown_code_includes_api_description(
+    parser: ViennaTransportParser,
+) -> None:
+    raw = {"message": {"messageCode": 999, "value": "Some unknown code"}}
+    with pytest.raises(
+        ParserError, match="^Unexpected message code 999: Some unknown code$"
+    ):
+        parser.parse([raw])
+
+
+def test_parse_unknown_code_without_description(
+    parser: ViennaTransportParser,
+) -> None:
+    raw = {"message": {"messageCode": 999}}
+    with pytest.raises(ParserError, match="^Unexpected message code 999$"):
+        parser.parse([raw])
+
+
+def test_parse_known_code_omits_api_description(
+    parser: ViennaTransportParser,
+) -> None:
+    raw = {"message": {"messageCode": 312, "value": "Haltepunkt existiert nicht"}}
+    with pytest.raises(ParserError, match=r"^Stop not found \(message code 312\)$"):
         parser.parse([raw])
 
 

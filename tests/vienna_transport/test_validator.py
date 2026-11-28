@@ -300,6 +300,15 @@ def test_validate_raises_on_none_data(validator: ViennaTransportValidator) -> No
         validator.validate([{"message": {"messageCode": 1}, "data": None}])
 
 
+def test_validate_raises_on_non_string_message_value(
+    validator: ViennaTransportValidator,
+) -> None:
+    with pytest.raises(
+        ValidationError, match="unexpected API response: message.value: "
+    ):
+        validator.validate([{"message": {"messageCode": 999, "value": 5}}])
+
+
 def test_validate_raises_on_string_message_code(
     validator: ViennaTransportValidator,
 ) -> None:
