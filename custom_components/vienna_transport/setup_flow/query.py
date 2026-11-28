@@ -3,7 +3,7 @@
 import re
 from collections import Counter
 
-from custom_components.vienna_transport.setup.model import StopListEntry
+from custom_components.vienna_transport.setup_flow.model import StopListEntry
 
 _DIGITS = re.compile(r"(\d+)")
 
