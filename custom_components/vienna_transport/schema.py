@@ -34,6 +34,8 @@ class Message(BaseModel):
     """Status of the response (`message`)."""
 
     message_code: StrictInt = Field(default=MessageCode.UNKNOWN, alias="messageCode")
+    # Documented as required, but only used to describe unknown codes.
+    value: str | None = None
 
 
 class StopAttributes(BaseModel):

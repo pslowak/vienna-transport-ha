@@ -85,10 +85,12 @@ class ViennaTransportParser:
                 return TransportData(stops={stop.props.id: stop for stop in stops})
 
             reason = _ERRORS.get(msg_code)
+            value = raw["message"].get("value")
+            detail = f": {value}" if value else ""
             error = (
                 f"{reason} (message code {msg_code})"
                 if reason
-                else f"Unexpected message code {msg_code}"
+                else f"Unexpected message code {msg_code}{detail}"
             )
             _LOGGER.warning("%s", error)
             raise ParserError(error)
