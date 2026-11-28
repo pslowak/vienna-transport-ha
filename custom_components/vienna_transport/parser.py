@@ -2,8 +2,8 @@
 
 import logging
 from datetime import datetime
-from typing import Any
 
+from custom_components.vienna_transport import schema
 from custom_components.vienna_transport.exceptions import ParserError
 from custom_components.vienna_transport.model import (
     Departure,
@@ -30,163 +30,139 @@ _ERRORS: dict[int, str] = {
 
 
 class ViennaTransportParser:
-    """Parser for transforming raw API data into transport models."""
+    """Parser for transforming validated API responses into transport models."""
 
-    def parse(self, raw_batches: list[dict[str, Any]]) -> TransportData:
-        """Parse batched raw API responses into transport data.
+    def parse(self, responses: list[schema.Response]) -> TransportData:
+        """Parse validated API responses into transport data.
 
         Args:
-            raw_batches: Raw JSON responses from Wiener Linien monitor API,
+            responses: Validated responses from the Wiener Linien monitor API,
                 one per batch.
 
         Returns:
             Merged transport data across all batches.
 
         Raises:
-            ParserError: If raw_batches is empty or any batch fails.
+            ParserError: If responses is empty or any response reports an error.
 
         """
-        if not raw_batches:
+        if not responses:
             raise ParserError("No API responses to parse")
 
-        _LOGGER.debug("Parsing %d batch(es)", len(raw_batches))
+        _LOGGER.debug("Parsing %d batch(es)", len(responses))
         stops: dict[int, Stop] = {}
-        for index, raw in enumerate(raw_batches, start=1):
-            _LOGGER.debug("Parsing batch %d/%d", index, len(raw_batches))
-            stops.update(self._parse_one(raw).stops)
+        for index, response in enumerate(responses, start=1):
+            _LOGGER.debug("Parsing batch %d/%d", index, len(responses))
+            stops.update(self._parse_one(response))
 
-        _LOGGER.debug(
-            "Parsed %d stop(s) from %d batch(es)", len(stops), len(raw_batches)
-        )
+        _LOGGER.debug("Parsed %d stop(s) from %d batch(es)", len(stops), len(responses))
         return TransportData(stops=stops)
 
     @staticmethod
-    def _parse_one(raw: dict[str, Any]) -> TransportData:
-        try:
-            msg_code = raw["message"].get("messageCode", MessageCode.UNKNOWN)
-
-            if msg_code == MessageCode.OK:
-                data = raw.get("data", {})
-                raw_monitors = data.get("monitors", [])
-
-                stops = [
-                    ViennaTransportParser._parse_stop(stop) for stop in raw_monitors
-                ]
-
-                raw_traffic_info_by_name = {
-                    item["name"]: item for item in data.get("trafficInfos", []) or []
-                }
-                for stop, monitor in zip(stops, raw_monitors, strict=True):
-                    refs = monitor.get("refTrafficInfoNames", []) or []
-                    ViennaTransportParser._attach_traffic_infos(
-                        stop, refs, raw_traffic_info_by_name
-                    )
-
-                return TransportData(stops={stop.props.id: stop for stop in stops})
-
-            reason = _ERRORS.get(msg_code)
-            value = raw["message"].get("value")
+    def _parse_one(response: schema.Response) -> dict[int, Stop]:
+        if not isinstance(response, schema.OkResponse):
+            code = response.message.message_code
+            reason = _ERRORS.get(code)
+            value = response.message.value
             detail = f": {value}" if value else ""
             error = (
-                f"{reason} (message code {msg_code})"
+                f"{reason} (message code {code})"
                 if reason
-                else f"Unexpected message code {msg_code}{detail}"
+                else f"Unexpected message code {code}{detail}"
             )
             _LOGGER.warning("%s", error)
             raise ParserError(error)
-        except (KeyError, TypeError, ValueError, AttributeError) as e:
-            _LOGGER.warning("Unexpected API response %s", e)
-            _LOGGER.debug("API response raw: %s", raw)
-            raise ParserError(f"unexpected API response: {e}") from e
+
+        data = response.data
+        info_by_name = {info.name: info for info in data.traffic_infos or []}
+        stops = {}
+        for monitor in data.monitors:
+            stop = ViennaTransportParser._parse_stop(monitor)
+            refs = monitor.ref_traffic_info_names or []
+            ViennaTransportParser._attach_traffic_infos(stop, refs, info_by_name)
+            stops[stop.props.id] = stop
+        return stops
 
     @staticmethod
-    def _parse_stop(raw: dict[str, Any]) -> Stop:
-        props = ViennaTransportParser._parse_stop_properties(
-            raw["locationStop"]["properties"]
+    def _parse_stop(monitor: schema.Monitor) -> Stop:
+        props = monitor.location_stop.properties
+        return Stop(
+            props=StopProperties(id=props.attributes.rbl, name=props.title),
+            lines=[ViennaTransportParser._parse_line(line) for line in monitor.lines],
+            traffic_infos=[],
         )
-        lines = [
-            ViennaTransportParser._parse_line(line) for line in raw.get("lines", [])
-        ]
-        return Stop(props=props, lines=lines, traffic_infos=[])
 
     @staticmethod
     def _attach_traffic_infos(
-        stop: Stop, refs: list[str], info_by_name: dict[str, dict[str, Any]]
+        stop: Stop, refs: list[str], info_by_name: dict[str, schema.TrafficInfo]
     ) -> None:
-        for ref in dict.fromkeys(refs):
-            info_raw = info_by_name.get(ref)
-            if info_raw is not None:
-                info = ViennaTransportParser._parse_traffic_info(info_raw)
-                target_lines = [
-                    line
-                    for line in stop.lines
-                    if line.name in info_raw.get("relatedLines", [])
-                ]
-
-                if not target_lines:
-                    stop.traffic_infos.append(info)
-                else:
-                    for line in target_lines:
-                        line.traffic_infos.append(info)
+        referenced = [
+            info_by_name[ref] for ref in dict.fromkeys(refs) if ref in info_by_name
+        ]
+        for raw_info in referenced:
+            info = ViennaTransportParser._parse_traffic_info(raw_info)
+            target_lines = [
+                line for line in stop.lines if line.name in raw_info.related_lines
+            ]
+            if not target_lines:
+                stop.traffic_infos.append(info)
+            for line in target_lines:
+                line.traffic_infos.append(info)
 
     @staticmethod
-    def _parse_traffic_info(raw: dict[str, Any]) -> TrafficInfo:
-        description = raw["description"]
-        reason = (raw.get("attributes", {}) or {}).get("reason", "")
-        if reason:
-            description = f"{description} - {reason}"
+    def _parse_traffic_info(info: schema.TrafficInfo) -> TrafficInfo:
+        reason = info.attributes.reason if info.attributes else None
+        description = f"{info.description} - {reason}" if reason else info.description
         return TrafficInfo(
             description=description, category=TrafficInfoCategory.ELEVATOR
         )
 
     @staticmethod
-    def _parse_stop_properties(raw: dict[str, Any]) -> StopProperties:
-        return StopProperties(id=int(raw["attributes"]["rbl"]), name=raw["title"])
-
-    @staticmethod
-    def _parse_line(raw: dict[str, Any]) -> Line:
-        name = raw["name"]
+    def _parse_line(line: schema.Line) -> Line:
         line_vehicle = Vehicle(
-            name=name, type=raw["type"], towards=raw["towards"], cooling=False
+            name=line.name, type=line.type, towards=line.towards, cooling=False
         )
         departures = [
-            ViennaTransportParser._parse_departure(dep, line_vehicle)
-            for dep in raw.get("departures", {}).get("departure", [])
+            ViennaTransportParser._parse_departure(departure, line_vehicle)
+            for departure in line.departures.departure
         ]
-        return Line(name=name, departures=departures, traffic_infos=[])
+        return Line(name=line.name, departures=departures, traffic_infos=[])
 
     @staticmethod
-    def _parse_departure(raw: dict[str, Any], line_vehicle: Vehicle) -> Departure:
-        times = raw["departureTime"]
-        planned_raw = times.get("timePlanned")
-        real_raw = times.get("timeReal")
-
-        time_planned = (
-            datetime.fromisoformat(planned_raw) if planned_raw is not None else None
-        )
-        time_real = datetime.fromisoformat(real_raw) if real_raw is not None else None
-        time_planned = time_planned or time_real
-        time_real = time_real or time_planned
-        if time_planned is None or time_real is None:
-            raise ParserError("Both timePlanned and timeReal are missing")
-
-        raw_vehicle: dict[str, Any] | None = raw.get("vehicle")
-        if raw_vehicle is None:
+    def _parse_departure(
+        departure: schema.Departure, line_vehicle: Vehicle
+    ) -> Departure:
+        if departure.vehicle is None:
             _LOGGER.debug(
                 "No vehicle info provided for line %s, falling back to line properties",
                 line_vehicle.name,
             )
             vehicle = line_vehicle
         else:
-            vehicle = ViennaTransportParser._parse_vehicle(raw_vehicle)
+            vehicle = ViennaTransportParser._parse_vehicle(departure.vehicle)
+        times = departure.departure_time
         return Departure(
-            time_planned=time_planned, time_real=time_real, vehicle=vehicle
+            time_planned=ViennaTransportParser._either(
+                times.time_planned, times.time_real
+            ),
+            time_real=ViennaTransportParser._either(
+                times.time_real, times.time_planned
+            ),
+            vehicle=vehicle,
         )
 
     @staticmethod
-    def _parse_vehicle(raw: dict[str, Any]) -> Vehicle:
-        name = raw["name"]
-        vehicle_type = raw["type"]
-        towards = raw["towards"]
-        cooling = raw.get("cooling", False)
-        return Vehicle(name=name, type=vehicle_type, towards=towards, cooling=cooling)
+    def _either(first: datetime | None, second: datetime | None) -> datetime:
+        time = first if first is not None else second
+        if time is None:
+            raise ParserError("Both timePlanned and timeReal are missing")
+        return time
+
+    @staticmethod
+    def _parse_vehicle(vehicle: schema.Vehicle) -> Vehicle:
+        return Vehicle(
+            name=vehicle.name,
+            type=vehicle.type,
+            towards=vehicle.towards,
+            cooling=vehicle.cooling,
+        )

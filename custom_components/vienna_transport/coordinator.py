@@ -82,8 +82,7 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
 
         try:
             raw_batches = await self._client.fetch(stop_ids)
-            self._validator.validate(raw_batches)
-            parsed = self._parser.parse(raw_batches)
+            parsed = self._parser.parse(self._validator.validate(raw_batches))
         except (ClientError, ValidationError, ParserError) as e:
             cached = self._cached_stops(stop_ids)
             if cached:
