@@ -6,6 +6,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component import common
 
+import custom_components.vienna_transport as integration
 from custom_components.vienna_transport.client import ViennaTransportClient
 from custom_components.vienna_transport.config_flow import (
     ViennaTransportConfigFlow,
@@ -14,7 +15,7 @@ from custom_components.vienna_transport.config_flow import (
 from custom_components.vienna_transport.const import DOMAIN
 from custom_components.vienna_transport.exceptions import ClientError, ParserError
 from custom_components.vienna_transport.model import Stop, StopProperties, TransportData
-from custom_components.vienna_transport.setup.model import StopListEntry
+from custom_components.vienna_transport.setup_flow.model import StopListEntry
 
 _LOAD = "custom_components.vienna_transport.config_flow.StopListLoader.load"
 _ENTRIES = [
@@ -23,6 +24,12 @@ _ENTRIES = [
     StopListEntry(stop_id=4119, name="Stephansplatz", line="U1", towards="Oberlaa"),
     StopListEntry(stop_id=5650, name="Schwedenplatz", line="1", towards="Prater"),
 ]
+
+
+def test_config_flow_import_adds_no_setup_attribute() -> None:
+    # Home Assistant calls an integration's `setup` if it has no `async_setup`,
+    # so no submodule imported by the config flow may be named `setup`.
+    assert not hasattr(integration, "setup")
 
 
 def test_validate_stop_ids_returns_cleaned_list() -> None:

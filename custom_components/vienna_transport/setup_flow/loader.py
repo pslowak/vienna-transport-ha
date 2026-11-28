@@ -4,7 +4,7 @@ import csv
 import logging
 from pathlib import Path
 
-from custom_components.vienna_transport.setup.model import StopListEntry
+from custom_components.vienna_transport.setup_flow.model import StopListEntry
 
 _LOGGER = logging.getLogger(__name__)
 

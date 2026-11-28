@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from custom_components.vienna_transport.setup.loader import StopListLoader
-from custom_components.vienna_transport.setup.model import StopListEntry
+from custom_components.vienna_transport.setup_flow.loader import StopListLoader
+from custom_components.vienna_transport.setup_flow.model import StopListEntry
 
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
 
