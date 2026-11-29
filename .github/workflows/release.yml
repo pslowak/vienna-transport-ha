@@ -62,8 +62,8 @@ jobs:
         run: uv run scripts/build_stop_list.py
 
       - name: Package component
-        run: |
-          zip -r vienna-transport.zip custom_components/
+        working-directory: custom_components/vienna_transport
+        run: zip -r "$GITHUB_WORKSPACE/vienna-transport.zip" .
 
       - name: List package contents
         run: unzip -l vienna-transport.zip
