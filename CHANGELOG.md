@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.4.0](https://github.com/pslowak/vienna-transport-ha/compare/v1.3.0...v1.4.0) (2026-11-29)
+
+
+### Features
+
+* **parser:** include API description for unknown message codes ([#277](https://github.com/pslowak/vienna-transport-ha/issues/277)) ([231f11d](https://github.com/pslowak/vienna-transport-ha/commit/231f11dd5b39ca4f626f54f9cb7bdf0886f60673))
+
+
+### Bug Fixes
+
+* **card:** fall back to English for missing translations ([#269](https://github.com/pslowak/vienna-transport-ha/issues/269)) ([abb7ed6](https://github.com/pslowak/vienna-transport-ha/commit/abb7ed6c065a2c487660d655bc8c73d16a7cb19c))
+* **frontend:** version card resource URL ([#256](https://github.com/pslowak/vienna-transport-ha/issues/256)) ([45a357c](https://github.com/pslowak/vienna-transport-ha/commit/45a357c82bb6dad8b51b6a2c9c86e7fdece3519b))
+* **sensor:** exclude departures from recorder ([#255](https://github.com/pslowak/vienna-transport-ha/issues/255)) ([1e395cc](https://github.com/pslowak/vienna-transport-ha/commit/1e395cc7e4bb65ffe8b8a8b9c59c3cf4777616f8))
+* **setup-flow:** rename package so Home Assistant doesn't call it as setup ([#278](https://github.com/pslowak/vienna-transport-ha/issues/278)) ([c122aad](https://github.com/pslowak/vienna-transport-ha/commit/c122aad1f0bc870ac36aa5b73fc87e9fa3f3f4ae))
+* **setup:** stop binding the shared coordinator to the first config entry ([#282](https://github.com/pslowak/vienna-transport-ha/issues/282)) ([adfda84](https://github.com/pslowak/vienna-transport-ha/commit/adfda84619fe65c2379ca94e98c8f2dcf2006fe9))
+
 ## [1.3.0](https://github.com/pslowak/vienna-transport-ha/compare/v1.2.0...v1.3.0) (2026-11-21)
 
 
