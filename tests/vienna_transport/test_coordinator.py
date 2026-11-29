@@ -97,19 +97,21 @@ async def test_update_data_calls_client_with_stop_ids(
     mock_client.fetch.assert_called_once_with(["2683"])
 
 
-async def test_update_data_passes_raw_response_to_parser(
+async def test_update_data_passes_validated_responses_to_parser(
     coordinator: ViennaTransportCoordinator,
     mock_client: MagicMock,
+    mock_validator: MagicMock,
     mock_parser: MagicMock,
     transport_data: TransportData,
 ) -> None:
-    raw = {"message": {"messageCode": 1}, "data": {"monitors": []}}
-    mock_client.fetch.return_value = [raw]
+    validated = [MagicMock()]
+    mock_client.fetch.return_value = [{"message": {"messageCode": 1}}]
+    mock_validator.validate.return_value = validated
     mock_parser.parse.return_value = transport_data
 
     await coordinator._async_update_data()
 
-    mock_parser.parse.assert_called_once_with([raw])
+    mock_parser.parse.assert_called_once_with(validated)
 
 
 async def test_update_data_caches_result(

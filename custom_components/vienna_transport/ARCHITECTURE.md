@@ -19,8 +19,8 @@ the diagram below:
   builds it, later entries register with it, removal tears it down when empty.
   The Registry tracks the union of stop IDs per entry.
 * **Infrastructure** — Client, Validator and Parser handle I/O. The Client talks
-  to the external Wiener Linien API, the Validator checks the structure of the
-  raw response, the Parser converts it into typed data.
+  to the external Wiener Linien API, the Validator checks the raw response and
+  returns it as schema models, the Parser maps those to the domain model.
 * **Domain** — Data model. 
 
 ## Components
@@ -77,9 +77,9 @@ flowchart LR
 | Orchestration  | `ViennaTransportCoordinator` | `coordinator.py`       | Polls the registered stops every 60s and dispatches `TransportData` to sensors. Falls back to Cache on client, validation or parser errors. |
 | Orchestration  | `ExpiringCache`              | `cache.py`             | TTL cache of last good `Stop` per stop ID for resilience during API outages.                                                                |
 | Infrastructure | `ViennaTransportClient`      | `client.py`            | Fetches raw departure data from the Wiener Linien API for all registered stops.                                                             |
-| Infrastructure | `Response`                   | `schema.py`            | Pydantic models of the API response format.                                                                                                 |
+| Infrastructure | `Response`                   | `schema.py`            | Pydantic models of the API response format, shared by the validator and parser.                                                             |
 | Infrastructure | `ViennaTransportValidator`   | `validator.py`         | Checks the structure of raw API responses with pydantic, before they are parsed.                                                            |
-| Infrastructure | `ViennaTransportParser`      | `parser.py`            | Converts raw API response into typed `Model` data.                                                                                          |
+| Infrastructure | `ViennaTransportParser`      | `parser.py`            | Maps the validated schema models to the domain `Model`.                                                                                     |
 | Infrastructure | `StopListLoader`             | `setup_flow/loader.py` | Loads the stop list for the Config Flow.                                                                                                    |
 | External       | `Wiener Linien API`          | —                      | External HTTPS service. Contract in [`docs/wl-api.md`](../../docs/wl-api.md).                                                               |
 | Domain         | `Model`                      | `model.py`             | Domain Model.                                                                                                                               |

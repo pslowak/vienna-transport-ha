@@ -328,8 +328,7 @@ class ViennaTransportConfigFlow(ConfigFlow, domain=DOMAIN):
         validator = ViennaTransportValidator()
         parser = ViennaTransportParser()
         raw_batches = await client.fetch(stop_ids)
-        validator.validate(raw_batches)
-        return parser.parse(raw_batches)
+        return parser.parse(validator.validate(raw_batches))
 
     @staticmethod
     def _validate_stop_ids(raw: list[str]) -> tuple[list[str], list[str]]:
