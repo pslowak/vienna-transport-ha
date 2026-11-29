@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/pslowak/vienna-transport-ha/compare/v1.4.0...v1.4.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **release:** put integration files at the zip root ([#283](https://github.com/pslowak/vienna-transport-ha/issues/283)) ([b85f946](https://github.com/pslowak/vienna-transport-ha/commit/b85f946a360fb9c0d0d9065031913e7071477b5c))
+
 ## [1.4.0](https://github.com/pslowak/vienna-transport-ha/compare/v1.3.0...v1.4.0) (2026-11-29)
 
 
