@@ -23,16 +23,6 @@ class StopRegistry:
             union.update(stop_ids)
         return list(union)
 
-    @property
-    def is_empty(self) -> bool:
-        """Check if registry is empty.
-
-        Returns:
-            True if no entries registered.
-
-        """
-        return not self._stops_by_entry
-
     def register(self, entry_id: str, stop_ids: list[str]) -> None:
         """Register stop IDs for a config entry.
 

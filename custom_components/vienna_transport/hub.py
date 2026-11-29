@@ -6,6 +6,7 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client
 
 from custom_components.vienna_transport.cache import ExpiringCache
@@ -24,7 +25,8 @@ _LOGGER = logging.getLogger(__name__)
 class ViennaTransportHub:
     """Hub owning shared coordinator and stop registry.
 
-    Manages lifecycle of entries and delegates to coordinator.
+    Lives as long as the integration. Config entries only add and remove
+    their stops.
     """
 
     def __init__(
@@ -49,38 +51,36 @@ class ViennaTransportHub:
             stop_ids=self._stop_ids_for_entry(entry_id),
         )
 
-    async def async_register_first_entry(self, entry: ConfigEntry) -> None:
-        """Register first config entry and do initial refresh.
-
-        Args:
-            entry: Config entry to register.
-
-        """
-        self._registry.register(entry.entry_id, list(entry.data["stop_ids"]))
-        await self._coordinator.async_config_entry_first_refresh()
+    async def async_register_shutdown(self) -> None:
+        """Shut down the coordinator when Home Assistant stops."""
+        await self._coordinator.async_register_shutdown()
 
     async def async_register_entry(self, entry: ConfigEntry) -> None:
-        """Register additional entry and request refresh.
+        """Register an entry's stops and refresh.
 
         Args:
             entry: Config entry to register.
 
+        Raises:
+            ConfigEntryNotReady: If the refresh failed. The entry's stops are
+                unregistered again, so a retry starts clean.
+
         """
         self._registry.register(entry.entry_id, list(entry.data["stop_ids"]))
-        await self._coordinator.async_request_refresh()
+        await self._coordinator.async_refresh()
+        if not self._coordinator.last_update_success:
+            self._registry.unregister(entry.entry_id)
+            error = self._coordinator.last_exception
+            raise ConfigEntryNotReady(str(error)) from error
 
-    async def async_unregister_entry(self, entry: ConfigEntry) -> bool:
+    def unregister_entry(self, entry: ConfigEntry) -> None:
         """Remove an entry's stops.
 
-        Returns ``True`` if this was the last registered entry and the hub
-        should be torn down by the caller.
+        Args:
+            entry: Config entry to unregister.
+
         """
         self._registry.unregister(entry.entry_id)
-        if self._registry.is_empty:
-            await self._coordinator.async_shutdown()
-            return True
-        await self._coordinator.async_request_refresh()
-        return False
 
     def _stop_ids_for_entry(self, entry_id: str) -> list[str]:
         return self._registry.stop_ids_for(entry_id)

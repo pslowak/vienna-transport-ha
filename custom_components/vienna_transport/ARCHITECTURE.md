@@ -15,8 +15,8 @@ the diagram below:
 * **HA Platform** — Config Flow, Integration Setup and Sensor interface with
   Home Assistant. Manages config entry lifecycle and entity creation.
 * **Orchestration** — Hub, Stop Registry, Data Coordinator and Cache coordinate
-  polling and state. The Hub is the integration singleton: the first entry
-  builds it, later entries register with it, removal tears it down when empty.
+  polling and state. The Hub is the integration singleton: `async_setup` builds
+  it once, and every entry registers and unregisters its stops with it.
   The Registry tracks the union of stop IDs per entry.
 * **Infrastructure** — Client, Validator and Parser handle I/O. The Client talks
   to the external Wiener Linien API, the Validator checks the raw response and
@@ -69,10 +69,10 @@ flowchart LR
 | Layer          | Name                         | File                   | Responsibility                                                                                                                              |
 |----------------|------------------------------|------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
 | HA Platform    | `ViennaTransportConfigFlow`  | `config_flow.py`       | Setup wizard: validates stop IDs, rejects duplicates across entries, probes API connectivity.                                               |
-| HA Platform    | `async_setup_entry`          | `__init__.py`          | Lifecycle glue: builds Hub on first entry, delegates register/unregister to Hub, forwards platform setups, registers frontend once.         |
+| HA Platform    | `async_setup_entry`          | `__init__.py`          | Lifecycle glue: `async_setup` builds Hub and registers frontend once, entries delegate register/unregister to Hub.                          |
 | HA Platform    | `ViennaTransportSensor`      | `sensor.py`            | One entity per stop ID. Reads `Model` from coordinator's `TransportData`.                                                                   |
 | HA Platform    | `async_register_card`        | `frontend.py`          | Serves Lovelace card and registers it as a module resource.                                                                                 |
-| Orchestration  | `ViennaTransportHub`         | `hub.py`               | Integration singleton. Holds Registry and Coordinator, maps entry lifecycle to registry updates and coordinator refresh/shutdown.           |
+| Orchestration  | `ViennaTransportHub`         | `hub.py`               | Integration singleton. Holds Registry and Coordinator, registers entry stops and refreshes, not ready if the refresh fails.                 |
 | Orchestration  | `StopRegistry`               | `registry.py`          | Tracks which stop IDs belong to which config entry. Exposes the union of all stops.                                                         |
 | Orchestration  | `ViennaTransportCoordinator` | `coordinator.py`       | Polls the registered stops every 60s and dispatches `TransportData` to sensors. Falls back to Cache on client, validation or parser errors. |
 | Orchestration  | `ExpiringCache`              | `cache.py`             | TTL cache of last good `Stop` per stop ID for resilience during API outages.                                                                |

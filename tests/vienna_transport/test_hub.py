@@ -3,6 +3,8 @@ from unittest.mock import MagicMock, create_autospec
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from custom_components.vienna_transport.coordinator import ViennaTransportCoordinator
 from custom_components.vienna_transport.hub import ViennaTransportHub, build_hub
@@ -38,50 +40,55 @@ def hub(coordinator: MagicMock) -> ViennaTransportHub:
 async def test_register_entry_registers_stops_and_refreshes(
     hub: ViennaTransportHub, entry: MagicMock, coordinator: MagicMock
 ) -> None:
+    coordinator.last_update_success = True
+
     await hub.async_register_entry(entry)
+
     assert hub.platform_data("entry-1").stop_ids == ["2683"]
-    coordinator.async_request_refresh.assert_awaited_once()
+    coordinator.async_refresh.assert_awaited_once()
 
 
-async def test_unregister_last_entry_shuts_down(
+async def test_register_entry_unregisters_and_raises_when_refresh_fails(
     hub: ViennaTransportHub, entry: MagicMock, coordinator: MagicMock
 ) -> None:
-    await hub.async_register_entry(entry)
-    result = await hub.async_unregister_entry(entry)
-    assert result is True
+    coordinator.last_update_success = False
+    coordinator.last_exception = UpdateFailed("API down")
+
+    with pytest.raises(ConfigEntryNotReady, match="API down"):
+        await hub.async_register_entry(entry)
+
     assert hub.platform_data("entry-1").stop_ids == []
-    coordinator.async_shutdown.assert_awaited_once()
-    assert coordinator.async_request_refresh.await_count == 1
 
 
-async def test_unregister_non_last_entry_refreshes(
+async def test_unregister_entry_keeps_other_entries(
     hub: ViennaTransportHub, coordinator: MagicMock
 ) -> None:
+    coordinator.last_update_success = True
     await hub.async_register_entry(make_entry("entry-1", ["2683"]))
     await hub.async_register_entry(make_entry("entry-2", ["1337"]))
-    assert coordinator.async_request_refresh.await_count == 2
 
-    result = await hub.async_unregister_entry(make_entry("entry-1", ["2683"]))
+    hub.unregister_entry(make_entry("entry-1", ["2683"]))
 
-    assert result is False
+    assert hub.platform_data("entry-1").stop_ids == []
     assert hub.platform_data("entry-2").stop_ids == ["1337"]
     coordinator.async_shutdown.assert_not_awaited()
-    assert coordinator.async_request_refresh.await_count == 3
 
 
-async def test_platform_data_stop_ids_returns_copy(hub: ViennaTransportHub) -> None:
+async def test_register_shutdown_delegates_to_coordinator(
+    hub: ViennaTransportHub, coordinator: MagicMock
+) -> None:
+    await hub.async_register_shutdown()
+    coordinator.async_register_shutdown.assert_awaited_once()
+
+
+async def test_platform_data_stop_ids_returns_copy(
+    hub: ViennaTransportHub, coordinator: MagicMock
+) -> None:
+    coordinator.last_update_success = True
     await hub.async_register_entry(make_entry("entry-1", ["2683"]))
     result = hub.platform_data("entry-1").stop_ids
     result.append("1337")
     assert hub.platform_data("entry-1").stop_ids == ["2683"]
-
-
-async def test_register_first_entry_registers_and_first_refreshes(
-    hub: ViennaTransportHub, entry: MagicMock, coordinator: MagicMock
-) -> None:
-    await hub.async_register_first_entry(entry)
-    assert hub.platform_data("entry-1").stop_ids == ["2683"]
-    coordinator.async_config_entry_first_refresh.assert_awaited_once()
 
 
 async def test_build_hub_wires_graph(hass: HomeAssistant) -> None:
