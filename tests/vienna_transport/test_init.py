@@ -74,6 +74,7 @@ async def test_unloading_one_entry_keeps_others_polling(hass: HomeAssistant) -> 
     fetch = AsyncMock(side_effect=fetch_ok)
 
     with patch(_FETCH, fetch):
+        # Setting up the first entry loads the integration, which sets up all entries.
         await hass.config_entries.async_setup(first.entry_id)
         await hass.async_block_till_done()
         assert second.state is ConfigEntryState.LOADED
@@ -95,6 +96,7 @@ async def test_card_is_registered_once_for_all_entries(
     add_entry(hass, "1337")
 
     with patch(_FETCH, AsyncMock(side_effect=fetch_ok)):
+        # Setting up the first entry loads the integration, which sets up all entries.
         await hass.config_entries.async_setup(first.entry_id)
         await hass.async_block_till_done()
 
