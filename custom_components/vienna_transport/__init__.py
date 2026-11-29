@@ -4,6 +4,9 @@ import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.util.hass_dict import HassKey
 
 from custom_components.vienna_transport.const import DOMAIN
 from custom_components.vienna_transport.frontend import async_register_card
@@ -12,6 +15,29 @@ from custom_components.vienna_transport.hub import ViennaTransportHub, build_hub
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = ["sensor"]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+HUB_KEY: HassKey[ViennaTransportHub] = HassKey(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Set up the parts of the integration shared by all config entries.
+
+    Args:
+        hass: Home Assistant instance.
+        config: Configuration from configuration.yaml, unused.
+
+    Returns:
+        True if setup was successful.
+
+    """
+    vt_hub = build_hub(hass)
+    await vt_hub.async_register_shutdown()
+    hass.data[HUB_KEY] = vt_hub
+
+    await async_register_card(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -24,19 +50,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     Returns:
         True if setup was successful.
 
+    Raises:
+        ConfigEntryNotReady: If the refresh after registering the entry's
+            stops failed.
+
     """
     stop_ids = entry.data["stop_ids"]
     _LOGGER.info("Setting up Vienna Transport integration for stops %s", stop_ids)
 
-    vt_hub = hass.data.get(DOMAIN)
-    if vt_hub is None:
-        vt_hub = build_hub(hass)
-        hass.data[DOMAIN] = vt_hub
-
-        await async_register_card(hass)
-        await vt_hub.async_register_first_entry(entry)
-    else:
-        await vt_hub.async_register_entry(entry)
+    vt_hub = hass.data[HUB_KEY]
+    await vt_hub.async_register_entry(entry)
 
     entry.runtime_data = vt_hub.platform_data(entry.entry_id)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -48,8 +71,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry.
 
-    Unloads sensor platform for entry and removes its stops.
-    Tears down hub and coordinator only if last entry.
+    Unloads sensor platform for entry and removes its stops. The shared
+    coordinator stops polling by itself once no sensors are left.
 
     Args:
         hass: Home Assistant instance.
@@ -63,11 +86,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
     if unload_ok:
-        vt_hub: ViennaTransportHub = hass.data[DOMAIN]
-        if await vt_hub.async_unregister_entry(entry):
-            hass.data.pop(DOMAIN, None)
-            _LOGGER.debug("Vienna Transport hub torn down")
-
+        hass.data[HUB_KEY].unregister_entry(entry)
         _LOGGER.debug(
             "Vienna Transport integration unloaded for entry %s", entry.entry_id
         )

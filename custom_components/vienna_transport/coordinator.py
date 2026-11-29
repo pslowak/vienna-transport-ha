@@ -62,9 +62,12 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
             registry: Registry of stop IDs.
 
         """
+        # Shared by all config entries, so it must not be bound to the entry
+        # that happens to be set up when it is created.
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=None,
             name="Vienna Transport Data Coordinator",
             update_interval=timedelta(seconds=60),
         )
