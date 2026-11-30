@@ -10,6 +10,7 @@ import {
     resolveConfig,
     type ResolvedTransportCardConfig,
     type TransportCardConfig,
+    validateConfig,
 } from "./transport-card-config.ts";
 import "./registration.ts";
 import "./transport-card-editor.ts";
@@ -73,6 +74,10 @@ export class TransportCard extends LitElement implements LovelaceCard {
     setConfig(config: TransportCardConfig): void {
         if (!config.entity) {
             throw new Error(t("card.config.entity_required", this._lang));
+        }
+        const [error] = Object.values(validateConfig(config));
+        if (error) {
+            throw new Error(t(error, this._lang));
         }
         this.config = resolveConfig(config);
     }

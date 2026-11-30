@@ -5,7 +5,8 @@
   },
   "card": {
     "config": {
-      "entity_required": "You need to define an entity."
+      "entity_required": "You need to define an entity.",
+      "max_departures_invalid": "max_departures must be a positive whole number."
     },
     "errors": {
       "entity_not_found": "Entity {entity} not found.",
