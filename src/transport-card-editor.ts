@@ -117,7 +117,7 @@ export class TransportCardEditor
             ),
         };
 
-        // Keep the edited value in the form, but only save it once it is valid.
+        // Show the error on the field and only send valid configs.
         this._config = newConfig;
         this._errors = validateConfig(newConfig);
         if (Object.keys(this._errors).length > 0) {
