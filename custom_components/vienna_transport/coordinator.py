@@ -13,16 +13,14 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 from custom_components.vienna_transport.cache import ExpiringCache
-from custom_components.vienna_transport.client import ViennaTransportClient
 from custom_components.vienna_transport.exceptions import (
     ClientError,
     ParserError,
     ValidationError,
 )
 from custom_components.vienna_transport.model import Stop, TransportData
-from custom_components.vienna_transport.parser import ViennaTransportParser
 from custom_components.vienna_transport.registry import StopRegistry
-from custom_components.vienna_transport.validator import ViennaTransportValidator
+from custom_components.vienna_transport.service import DepartureService
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -38,16 +36,14 @@ class PlatformData:
 class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
     """Coordinator for fetching and caching transport data.
 
-    Fetches data via API client, validates and parses it, and caches results.
+    Fetches data via the departure service and caches results.
     Falls back to cached data on client, validation or parser errors.
     """
 
     def __init__(
         self,
         hass: HomeAssistant,
-        client: ViennaTransportClient,
-        validator: ViennaTransportValidator,
-        parser: ViennaTransportParser,
+        service: DepartureService,
         cache: ExpiringCache,
         registry: StopRegistry,
     ) -> None:
@@ -55,9 +51,7 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
 
         Args:
             hass: Home Assistant instance.
-            client: API client for fetching data.
-            validator: Validator for API responses.
-            parser: Parser for API responses.
+            service: Service for fetching departures.
             cache: Cache for transport data.
             registry: Registry of stop IDs.
 
@@ -71,9 +65,7 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
             name="Vienna Transport Data Coordinator",
             update_interval=timedelta(seconds=60),
         )
-        self._client = client
-        self._validator = validator
-        self._parser = parser
+        self._service = service
         self._cache = cache
         self._registry = registry
 
@@ -84,8 +76,7 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
             return TransportData(stops={})
 
         try:
-            raw_batches = await self._client.fetch(stop_ids)
-            parsed = self._parser.parse(self._validator.validate(raw_batches))
+            fetched = await self._service.fetch(stop_ids)
         except (ClientError, ValidationError, ParserError) as e:
             cached = self._cached_stops(stop_ids)
             if cached:
@@ -100,10 +91,10 @@ class ViennaTransportCoordinator(DataUpdateCoordinator[TransportData]):
             _LOGGER.debug("Cache miss")
             raise UpdateFailed(str(e)) from e
 
-        for stop in parsed.stops.values():
+        for stop in fetched.stops.values():
             self._cache.set(stop)
         _LOGGER.debug("Cache updated")
-        return parsed
+        return fetched
 
     def _cached_stops(self, stop_ids: list[str]) -> dict[int, Stop]:
         cached: dict[int, Stop] = {}

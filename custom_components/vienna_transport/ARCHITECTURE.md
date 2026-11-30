@@ -18,9 +18,11 @@ the diagram below:
   polling and state. The Hub is the integration singleton: `async_setup` builds
   it once, and every entry registers and unregisters its stops with it.
   The Registry tracks the union of stop IDs per entry.
-* **Infrastructure** — Client, Validator and Parser handle I/O. The Client talks
-  to the external Wiener Linien API, the Validator checks the raw response and
-  returns it as schema models, the Parser maps those to the domain model.
+* **Infrastructure** — Departure Service, Client, Validator and Parser handle
+  I/O. The Departure Service runs the other three in order and is shared by the
+  Data Coordinator and the Config Flow. The Client talks to the external Wiener
+  Linien API, the Validator checks the raw response and returns it as schema
+  models, the Parser maps those to the domain model.
 * **Domain** — Data model. 
 
 ## Components
@@ -40,6 +42,7 @@ flowchart LR
     end
 
     subgraph Infrastructure ["Infrastructure"]
+        DS2["Departure Service"]
         CL2["Client"]
         V2["Validator"]
         P2["Parser"]
@@ -52,10 +55,12 @@ flowchart LR
     API2{{"Wiener Linien API"}}
 
     CF2 --> H2
+    CF2 --> DS2
     H2 --> C2
     H2 --> R2
     R2 --> C2
-    C2 --> CL2
+    C2 --> DS2
+    DS2 --> CL2
     CL2 <--> API2
     CL2 --> V2
     V2 --> P2
@@ -76,6 +81,7 @@ flowchart LR
 | Orchestration  | `StopRegistry`               | `registry.py`          | Tracks which stop IDs belong to which config entry. Exposes the union of all stops.                                                         |
 | Orchestration  | `ViennaTransportCoordinator` | `coordinator.py`       | Polls the registered stops every 60s and dispatches `TransportData` to sensors. Falls back to Cache on client, validation or parser errors. |
 | Orchestration  | `ExpiringCache`              | `cache.py`             | TTL cache of last good `Stop` per stop ID for resilience during API outages.                                                                |
+| Infrastructure | `DepartureService`           | `service.py`           | Runs Client, Validator and Parser for a list of stops. Shared by the Data Coordinator and the Config Flow.                                   |
 | Infrastructure | `ViennaTransportClient`      | `client.py`            | Fetches raw departure data from the Wiener Linien API for all registered stops.                                                             |
 | Infrastructure | `Response`                   | `schema.py`            | Pydantic models of the API response format, shared by the validator and parser.                                                             |
 | Infrastructure | `ViennaTransportValidator`   | `validator.py`         | Checks the structure of raw API responses with pydantic, before they are parsed.                                                            |

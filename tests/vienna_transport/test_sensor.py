@@ -59,9 +59,7 @@ def make_coordinator(
 ) -> ViennaTransportCoordinator:
     coordinator = ViennaTransportCoordinator(
         hass=hass,
-        client=MagicMock(),
-        validator=MagicMock(),
-        parser=MagicMock(),
+        service=MagicMock(),
         cache=MagicMock(),
         registry=StopRegistry(),
     )
