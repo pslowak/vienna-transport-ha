@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/pslowak/vienna-transport-ha/compare/v1.4.1...v1.5.0) (2026-12-03)
+
+
+### Features
+
+* **card:** validate max_departures ([#287](https://github.com/pslowak/vienna-transport-ha/issues/287)) ([fde0d6a](https://github.com/pslowak/vienna-transport-ha/commit/fde0d6a49cd9bdd59ccc51c4bcdb69c722c41244))
+
 ## [1.4.1](https://github.com/pslowak/vienna-transport-ha/compare/v1.4.0...v1.4.1) (2026-11-29)
 
 
