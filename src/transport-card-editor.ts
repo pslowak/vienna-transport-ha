@@ -40,6 +40,7 @@ export class TransportCardEditor
             ...config,
             show_traffic_infos: resolveConfig(config).show_traffic_infos,
         };
+        this._errors = validateConfig(config);
     }
 
     render() {
