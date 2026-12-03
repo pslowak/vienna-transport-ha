@@ -1,4 +1,5 @@
 import type { LovelaceCardConfig } from "./ha.ts";
+import type { TranslationKey } from "./i18n.ts";
 
 // YAML writes an option without a value as null, so null means the option is not set.
 export interface TransportCardConfig extends LovelaceCardConfig {
@@ -17,6 +18,31 @@ export interface ResolvedTransportCardConfig {
     /** Maximum departures per line, undefined to show all departures. */
     max_departures?: number;
     show_traffic_infos: boolean;
+}
+
+/** Translation key of the error per invalid option. */
+export type ConfigErrors = Partial<
+    Record<keyof ResolvedTransportCardConfig, TranslationKey>
+>;
+
+/** Checks each option of a config, empty if the config is valid. */
+export function validateConfig(config: TransportCardConfig): ConfigErrors {
+    const errors: ConfigErrors = {};
+    if (
+        !isUnset(config.max_departures) &&
+        !isPositiveInteger(config.max_departures)
+    ) {
+        errors.max_departures = "card.config.max_departures_invalid";
+    }
+    return errors;
+}
+
+function isUnset(value: unknown): value is null | undefined {
+    return value === null || value === undefined;
+}
+
+function isPositiveInteger(value: unknown): boolean {
+    return Number.isInteger(value) && (value as number) >= 1;
 }
 
 /** Resolves the options a config leaves out to their defaults. */

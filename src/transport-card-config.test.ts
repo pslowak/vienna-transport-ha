@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     resolveConfig,
     type TransportCardConfig,
+    validateConfig,
 } from "./transport-card-config.ts";
 
 const minimal: TransportCardConfig = {
@@ -52,5 +53,27 @@ describe("resolveConfig", () => {
             lines: "U4",
         } as unknown as TransportCardConfig;
         expect(resolveConfig(config).lines).toEqual([]);
+    });
+});
+
+describe("validateConfig", () => {
+    it("accepts a minimal config", () => {
+        expect(validateConfig(minimal)).toEqual({});
+    });
+
+    it.each([null, 1, 15])("accepts max_departures %j", (value) => {
+        expect(validateConfig({ ...minimal, max_departures: value })).toEqual(
+            {},
+        );
+    });
+
+    it.each([0, -1, 2.5, "3"])("rejects max_departures %j", (value) => {
+        const config = {
+            ...minimal,
+            max_departures: value,
+        } as unknown as TransportCardConfig;
+        expect(validateConfig(config)).toEqual({
+            max_departures: "card.config.max_departures_invalid",
+        });
     });
 });

@@ -5,7 +5,8 @@
   },
   "card": {
     "config": {
-      "entity_required": "Du musst eine Entität angeben."
+      "entity_required": "Du musst eine Entität angeben.",
+      "max_departures_invalid": "max_departures muss eine positive ganze Zahl sein."
     },
     "errors": {
       "entity_not_found": "Entität {entity} nicht gefunden.",

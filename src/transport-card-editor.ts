@@ -3,8 +3,10 @@ import { customElement, property, state } from "lit/decorators.js";
 import { TRANSPORT_CARD_EDITOR_NAME } from "./constants.ts";
 import type { HomeAssistant, LovelaceCardEditor } from "./ha.ts";
 import {
+    type ConfigErrors,
     resolveConfig,
     type TransportCardConfig,
+    validateConfig,
 } from "./transport-card-config.ts";
 import { getHassLanguage, t } from "./i18n.ts";
 import type en from "./translations/en.json";
@@ -23,6 +25,7 @@ export class TransportCardEditor
 
     @state() private _lang: string = "en";
     @state() private _config?: TransportCardConfig;
+    @state() private _errors: ConfigErrors = {};
 
     willUpdate(changedProps: PropertyValues): void {
         if (changedProps.has("hass")) {
@@ -37,6 +40,7 @@ export class TransportCardEditor
             ...config,
             show_traffic_infos: resolveConfig(config).show_traffic_infos,
         };
+        this._errors = validateConfig(config);
     }
 
     render() {
@@ -48,6 +52,7 @@ export class TransportCardEditor
             <ha-form
                 .hass=${this.hass}
                 .data=${this._config}
+                .error=${this.translatedErrors}
                 .schema=${this.schema}
                 .computeLabel=${this.computeLabel}
                 .computeHelper=${this.computeHelper}
@@ -85,6 +90,15 @@ export class TransportCardEditor
         ];
     }
 
+    private get translatedErrors(): Record<string, string> {
+        return Object.fromEntries(
+            Object.entries(this._errors).map(([field, key]) => [
+                field,
+                t(key, this._lang),
+            ]),
+        );
+    }
+
     private computeLabel = (schema: EditorSchema) =>
         t(`editor.fields.${schema.name}.label`, this._lang);
 
@@ -103,6 +117,13 @@ export class TransportCardEditor
                 (line) => line?.trim().length > 0,
             ),
         };
+
+        // Show the error on the field and only send valid configs.
+        this._config = newConfig;
+        this._errors = validateConfig(newConfig);
+        if (Object.keys(this._errors).length > 0) {
+            return;
+        }
 
         this.dispatchEvent(
             new CustomEvent("config-changed", {
