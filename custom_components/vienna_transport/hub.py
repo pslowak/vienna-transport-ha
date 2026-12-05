@@ -7,17 +7,14 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import aiohttp_client
 
 from custom_components.vienna_transport.cache import ExpiringCache
-from custom_components.vienna_transport.client import ViennaTransportClient
 from custom_components.vienna_transport.coordinator import (
     PlatformData,
     ViennaTransportCoordinator,
 )
-from custom_components.vienna_transport.parser import ViennaTransportParser
 from custom_components.vienna_transport.registry import StopRegistry
-from custom_components.vienna_transport.validator import ViennaTransportValidator
+from custom_components.vienna_transport.service import build_service
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -96,16 +93,11 @@ def build_hub(hass: HomeAssistant) -> ViennaTransportHub:
         Configured ViennaTransportHub.
 
     """
-    client = ViennaTransportClient(session=aiohttp_client.async_get_clientsession(hass))
-    validator = ViennaTransportValidator()
-    parser = ViennaTransportParser()
     cache = ExpiringCache()
     registry = StopRegistry()
     coordinator = ViennaTransportCoordinator(
         hass=hass,
-        client=client,
-        validator=validator,
-        parser=parser,
+        service=build_service(hass),
         cache=cache,
         registry=registry,
     )
