@@ -108,18 +108,23 @@ export class TransportCardEditor
     private onValueChanged(ev: CustomEvent) {
         const value = ev.detail.value as Partial<TransportCardConfig>;
 
-        const newConfig: TransportCardConfig = {
+        // The form keeps empty lines, e.g. the one "add line" just added,
+        // so their text fields stay visible. Only the sent config drops them.
+        const formConfig: TransportCardConfig = {
             type: "custom:transport-card",
             entity: "",
             ...this._config,
             ...value,
-            lines: (value.lines ?? this._config?.lines ?? []).filter(
+        };
+        const newConfig: TransportCardConfig = {
+            ...formConfig,
+            lines: (formConfig.lines ?? []).filter(
                 (line) => line?.trim().length > 0,
             ),
         };
 
         // Show the error on the field and only send valid configs.
-        this._config = newConfig;
+        this._config = formConfig;
         this._errors = validateConfig(newConfig);
         if (Object.keys(this._errors).length > 0) {
             return;
