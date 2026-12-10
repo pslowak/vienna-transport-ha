@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, unsafeCSS, type PropertyValues } from "lit";
+import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { TRANSPORT_CARD_EDITOR_NAME } from "./constants.ts";
 import type { HomeAssistant, LovelaceCardEditor } from "./ha.ts";
@@ -118,9 +118,7 @@ export class TransportCardEditor
         };
         const newConfig: TransportCardConfig = {
             ...formConfig,
-            lines: (formConfig.lines ?? []).filter(
-                (line) => line?.trim().length > 0,
-            ),
+            lines: withoutEmptyLines(formConfig.lines ?? []),
         };
 
         // Show the error on the field and only send valid configs.
@@ -138,4 +136,13 @@ export class TransportCardEditor
             }),
         );
     }
+}
+
+function withoutEmptyLines(lines: unknown): TransportCardConfig["lines"] {
+    if (!Array.isArray(lines)) {
+        return lines as TransportCardConfig["lines"];
+    }
+    return lines.filter(
+        (line) => typeof line !== "string" || line.trim().length > 0,
+    );
 }

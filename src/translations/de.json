@@ -6,7 +6,8 @@
   "card": {
     "config": {
       "entity_required": "Du musst eine Entität angeben.",
-      "max_departures_invalid": "max_departures muss eine positive ganze Zahl sein."
+      "max_departures_invalid": "max_departures muss eine positive ganze Zahl sein.",
+      "lines_invalid": "lines muss eine Liste von Liniennamen sein, z. B. [\"71\"]."
     },
     "errors": {
       "entity_not_found": "Entität {entity} nicht gefunden.",

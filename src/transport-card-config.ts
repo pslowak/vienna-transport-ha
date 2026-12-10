@@ -34,6 +34,9 @@ export function validateConfig(config: TransportCardConfig): ConfigErrors {
     ) {
         errors.max_departures = "card.config.max_departures_invalid";
     }
+    if (!isUnset(config.lines) && !isStringArray(config.lines)) {
+        errors.lines = "card.config.lines_invalid";
+    }
     return errors;
 }
 
@@ -43,6 +46,12 @@ function isUnset(value: unknown): value is null | undefined {
 
 function isPositiveInteger(value: unknown): boolean {
     return Number.isInteger(value) && (value as number) >= 1;
+}
+
+function isStringArray(value: unknown): boolean {
+    return (
+        Array.isArray(value) && value.every((item) => typeof item === "string")
+    );
 }
 
 /** Resolves the options a config leaves out to their defaults. */

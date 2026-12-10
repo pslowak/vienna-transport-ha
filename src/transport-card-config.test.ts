@@ -76,4 +76,18 @@ describe("validateConfig", () => {
             max_departures: "card.config.max_departures_invalid",
         });
     });
+
+    it.each([[null], [[]], [["U4", "13A"]]])("accepts lines %j", (value) => {
+        expect(validateConfig({ ...minimal, lines: value })).toEqual({});
+    });
+
+    it.each([[[71]], [["U4", 13]], ["U4"]])("rejects lines %j", (value) => {
+        const config = {
+            ...minimal,
+            lines: value,
+        } as unknown as TransportCardConfig;
+        expect(validateConfig(config)).toEqual({
+            lines: "card.config.lines_invalid",
+        });
+    });
 });
