@@ -77,7 +77,7 @@ describe("validateConfig", () => {
         });
     });
 
-    it.each([null, [], ["U4", "13A"]])("accepts lines %j", (value) => {
+    it.each([[null], [[]], [["U4", "13A"]]])("accepts lines %j", (value) => {
         expect(validateConfig({ ...minimal, lines: value })).toEqual({});
     });
 
