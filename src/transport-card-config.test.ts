@@ -90,4 +90,26 @@ describe("validateConfig", () => {
             lines: "card.config.lines_invalid",
         });
     });
+
+    it.each([[null], [true], [false]])(
+        "accepts show_traffic_infos %j",
+        (value) => {
+            expect(
+                validateConfig({ ...minimal, show_traffic_infos: value }),
+            ).toEqual({});
+        },
+    );
+
+    it.each([["false"], ["yes"], [0]])(
+        "rejects show_traffic_infos %j",
+        (value) => {
+            const config = {
+                ...minimal,
+                show_traffic_infos: value,
+            } as unknown as TransportCardConfig;
+            expect(validateConfig(config)).toEqual({
+                show_traffic_infos: "card.config.show_traffic_infos_invalid",
+            });
+        },
+    );
 });
