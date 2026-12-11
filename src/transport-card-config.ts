@@ -37,6 +37,12 @@ export function validateConfig(config: TransportCardConfig): ConfigErrors {
     if (!isUnset(config.lines) && !isStringArray(config.lines)) {
         errors.lines = "card.config.lines_invalid";
     }
+    if (
+        !isUnset(config.show_traffic_infos) &&
+        typeof config.show_traffic_infos !== "boolean"
+    ) {
+        errors.show_traffic_infos = "card.config.show_traffic_infos_invalid";
+    }
     return errors;
 }
 

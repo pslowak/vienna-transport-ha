@@ -7,7 +7,8 @@
     "config": {
       "entity_required": "Du musst eine Entität angeben.",
       "max_departures_invalid": "max_departures muss eine positive ganze Zahl sein.",
-      "lines_invalid": "lines muss eine Liste von Liniennamen sein, z. B. [\"71\"]."
+      "lines_invalid": "lines muss eine Liste von Liniennamen sein, z. B. [\"71\"].",
+      "show_traffic_infos_invalid": "show_traffic_infos muss true oder false sein."
     },
     "errors": {
       "entity_not_found": "Entität {entity} nicht gefunden.",
