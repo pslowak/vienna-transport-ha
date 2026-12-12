@@ -5,7 +5,6 @@ from typing import Any
 
 import probatio
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
     SelectSelector,
@@ -15,7 +14,6 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
 )
 
-from custom_components.vienna_transport.client import ViennaTransportClient
 from custom_components.vienna_transport.const import DOMAIN
 from custom_components.vienna_transport.exceptions import (
     ClientError,
@@ -23,10 +21,9 @@ from custom_components.vienna_transport.exceptions import (
     ValidationError,
 )
 from custom_components.vienna_transport.model import TransportData
-from custom_components.vienna_transport.parser import ViennaTransportParser
+from custom_components.vienna_transport.service import build_service
 from custom_components.vienna_transport.setup_flow.loader import StopListLoader
 from custom_components.vienna_transport.setup_flow.query import StopListQuery
-from custom_components.vienna_transport.validator import ViennaTransportValidator
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -323,12 +320,7 @@ class ViennaTransportConfigFlow(ConfigFlow, domain=DOMAIN):
         }
 
     async def _test_connection(self, stop_ids: list[str]) -> TransportData:
-        session = async_get_clientsession(self.hass)
-        client = ViennaTransportClient(session=session)
-        validator = ViennaTransportValidator()
-        parser = ViennaTransportParser()
-        raw_batches = await client.fetch(stop_ids)
-        return parser.parse(validator.validate(raw_batches))
+        return await build_service(self.hass).fetch(stop_ids)
 
     @staticmethod
     def _validate_stop_ids(raw: list[str]) -> tuple[list[str], list[str]]:
