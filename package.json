@@ -16,7 +16,7 @@
     "lit": "^3.3.3"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "prettier": "^3.10.2",
     "typescript": "~5.9.3",
     "vite": "^8.4.2",
