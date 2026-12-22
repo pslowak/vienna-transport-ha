@@ -19,7 +19,7 @@
     "@types/node": "^24.19.5",
     "prettier": "^3.10.3",
     "typescript": "~5.9.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
