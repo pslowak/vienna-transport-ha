@@ -61,6 +61,16 @@ describe("validateConfig", () => {
         expect(validateConfig(minimal)).toEqual({});
     });
 
+    it.each([[undefined], [null], [""]])("rejects entity %j", (value) => {
+        const config = {
+            ...minimal,
+            entity: value,
+        } as unknown as TransportCardConfig;
+        expect(validateConfig(config)).toEqual({
+            entity: "card.config.entity_required",
+        });
+    });
+
     it.each([null, 1, 15])("accepts max_departures %j", (value) => {
         expect(validateConfig({ ...minimal, max_departures: value })).toEqual(
             {},
