@@ -122,9 +122,13 @@ export class TransportCardEditor
         };
 
         // Show the error on the field and only send valid configs.
+        // A missing entity does not block sending yet.
         this._config = formConfig;
         this._errors = validateConfig(newConfig);
-        if (Object.keys(this._errors).length > 0) {
+        const blocking = Object.keys(this._errors).some(
+            (field) => field !== "entity",
+        );
+        if (blocking) {
             return;
         }
 

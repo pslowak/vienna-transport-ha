@@ -28,6 +28,9 @@ export type ConfigErrors = Partial<
 /** Checks each option of a config, empty if the config is valid. */
 export function validateConfig(config: TransportCardConfig): ConfigErrors {
     const errors: ConfigErrors = {};
+    if (!config.entity) {
+        errors.entity = "card.config.entity_required";
+    }
     if (
         !isUnset(config.max_departures) &&
         !isPositiveInteger(config.max_departures)
