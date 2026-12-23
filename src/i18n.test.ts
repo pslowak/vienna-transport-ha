@@ -37,13 +37,13 @@ describe("t", () => {
     describe("traffic info categories", () => {
         it("resolves elevator category in English", () => {
             expect(t("card.traffic_info.category.elevator", "en")).toBe(
-                "Elevator Info",
+                "Elevator",
             );
         });
 
         it("resolves elevator category in German", () => {
             expect(t("card.traffic_info.category.elevator", "de")).toBe(
-                "Aufzugsinfo",
+                "Aufzug",
             );
         });
     });
