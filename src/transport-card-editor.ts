@@ -125,8 +125,10 @@ export class TransportCardEditor
         // A missing entity does not block sending yet.
         this._config = formConfig;
         this._errors = validateConfig(newConfig);
-        const { entity: _entity, ...blockingErrors } = this._errors;
-        if (Object.keys(blockingErrors).length > 0) {
+        const blocking = Object.keys(this._errors).some(
+            (field) => field !== "entity",
+        );
+        if (blocking) {
             return;
         }
 
