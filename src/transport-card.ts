@@ -2,6 +2,7 @@ import { html, LitElement, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { type Line, type Stop } from "./api.ts";
 import {
+    INTEGRATION_DOMAIN,
     TRANSPORT_CARD_EDITOR_NAME,
     TRANSPORT_CARD_NAME,
 } from "./constants.ts";
@@ -36,10 +37,17 @@ export class TransportCard extends LitElement implements LovelaceCard {
         return document.createElement(TRANSPORT_CARD_EDITOR_NAME);
     }
 
-    static getStubConfig(): TransportCardConfig {
+    static getStubConfig(
+        hass: HomeAssistant,
+        entities: string[],
+        entitiesFallback: string[],
+    ): TransportCardConfig {
+        const entity = [...entities, ...entitiesFallback].find(
+            (id) => hass.entities[id]?.platform === INTEGRATION_DOMAIN,
+        );
         return {
             type: "custom:transport-card",
-            entity: "",
+            entity: entity ?? "",
             max_departures: 3,
             show_traffic_infos: true,
         };

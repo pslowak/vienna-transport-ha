@@ -10,8 +10,13 @@ export interface FrontendLocaleData {
     language: string;
 }
 
+export interface EntityRegistryEntry {
+    platform: string;
+}
+
 export interface HomeAssistant {
     states: HassEntities;
+    entities: Record<string, EntityRegistryEntry>;
     locale: FrontendLocaleData;
     language: string;
 }
