@@ -1,6 +1,6 @@
 import { html, LitElement, nothing, unsafeCSS, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { type Line, type Stop } from "./api.ts";
+import { type Line, type Stop, type TrafficInfoCategory } from "./api.ts";
 import {
     INTEGRATION_DOMAIN,
     TRANSPORT_CARD_EDITOR_NAME,
@@ -16,7 +16,13 @@ import {
 import "./registration.ts";
 import "./transport-card-editor.ts";
 import { getHassLanguage, t } from "./i18n.ts";
-import { renderTrafficInfos, trafficInfoStyles } from "./traffic-info.ts";
+import {
+    collectTrafficInfos,
+    groupTrafficInfos,
+    renderTrafficInfoChips,
+    renderTrafficInfoPanel,
+    trafficInfoStyles,
+} from "./traffic-info.ts";
 import { departureRowStyles, renderDepartureRow } from "./departure-row.ts";
 import { selectLines, visibleDepartures } from "./departures.ts";
 import cardStyles from "./transport-card.css?inline";
@@ -30,6 +36,8 @@ export class TransportCard extends LitElement implements LovelaceCard {
     @state() private config?: ResolvedTransportCardConfig;
 
     @state() private _now: Date = new Date();
+
+    @state() private _openTrafficInfo?: TrafficInfoCategory;
 
     private _timer?: ReturnType<typeof setInterval>;
 
@@ -110,28 +118,42 @@ export class TransportCard extends LitElement implements LovelaceCard {
         const stop = entity.attributes as unknown as Stop;
         const config = this.config;
         const lines: Line[] = selectLines(stop, config.lines);
-
-        if (lines.length === 0) {
-            return html`
-                <ha-card>
-                    ${renderTrafficInfos(stop.traffic_infos, this._lang, config.show_traffic_infos)}
-                    ${t("card.state.no_departures", this._lang)}
-                </ha-card>
-            `;
-        }
+        const trafficInfos = groupTrafficInfos(
+            collectTrafficInfos(stop, lines, config.show_traffic_infos),
+        );
+        const openTrafficInfos = this._openTrafficInfo
+            ? (trafficInfos.get(this._openTrafficInfo) ?? [])
+            : [];
 
         return html`
             <ha-card>
-                ${renderTrafficInfos(stop.traffic_infos, this._lang, config.show_traffic_infos)}
                 <div class="stop">
-                    <span>${stop.props.name}</span>
-                    ${lines.map((line: Line) =>
-                        this.renderLine(line, config, this._now),
-                    )}
+                    <div class="stop-header">
+                        <span>${stop.props.name}</span>
+                        ${renderTrafficInfoChips(
+                            trafficInfos,
+                            this._openTrafficInfo,
+                            this.toggleTrafficInfo,
+                            this._lang,
+                        )}
+                    </div>
+                    ${renderTrafficInfoPanel(openTrafficInfos)}
+                    ${
+                        lines.length === 0
+                            ? t("card.state.no_departures", this._lang)
+                            : lines.map((line: Line) =>
+                                  this.renderLine(line, config, this._now),
+                              )
+                    }
                 </div>
             </ha-card>
         `;
     }
+
+    private toggleTrafficInfo = (category: TrafficInfoCategory) => {
+        this._openTrafficInfo =
+            this._openTrafficInfo === category ? undefined : category;
+    };
 
     private renderLine(
         line: Line,
@@ -142,11 +164,6 @@ export class TransportCard extends LitElement implements LovelaceCard {
 
         return html`
             <div class="line">
-                ${renderTrafficInfos(
-                    line.traffic_infos,
-                    this._lang,
-                    config.show_traffic_infos,
-                )}
                 ${departures.map((dep) =>
                     renderDepartureRow(dep, line, this._lang, now),
                 )}

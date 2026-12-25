@@ -1,27 +1,95 @@
-.traffic-info {
+:host {
+  --traffic-info-fill: color-mix(
+    in srgb,
+    var(--warning-color, #ffa726) 12%,
+    var(--ha-card-background, var(--card-background-color, #1c1c1c))
+  );
+  --traffic-info-outline: color-mix(
+    in srgb,
+    var(--warning-color, #ffa726) 40%,
+    var(--ha-card-background, var(--card-background-color, #1c1c1c))
+  );
+}
+
+.traffic-info-chips {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.traffic-info-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   gap: var(--ha-space-1, 4px);
-  padding: 8px 12px;
-  margin: var(--ha-space-1, 4px) 0;
+  height: 20px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--warning-color, #ffa726) 16%,
+    transparent
+  );
+  color: var(--warning-color, #ffa726);
+  font: inherit;
+  font-size: var(--ha-font-size-s, 12px);
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.traffic-info-chip ha-icon {
+  --mdc-icon-size: 12px;
+  display: flex;
+}
+
+.traffic-info-chip[aria-expanded="true"] .traffic-info-chevron {
+  transform: rotate(180deg);
+}
+
+.traffic-info-chip[aria-expanded="true"]::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 8.5px);
+  left: 50%;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--traffic-info-outline);
+  border-right: none;
+  border-bottom: none;
+  background: var(--traffic-info-fill);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.traffic-info-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--warning-color, #ffa726);
+  color: var(--card-background-color, #1c1c1c);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.traffic-info-panel {
+  margin: var(--ha-space-1, 4px) 0 var(--ha-space-2, 8px);
+  padding: 2px 12px;
+  border: 1px solid var(--traffic-info-outline);
   border-radius: 10px;
-  border-left: 4px solid var(--warning-color, #ffa726);
-  background: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+  background: var(--traffic-info-fill);
   font-size: var(--ha-font-size-s, 12px);
 }
 
-.traffic-info-header {
-  display: flex;
-  align-items: center;
-  gap: var(--ha-space-2, 8px);
+.traffic-info {
+  padding: 8px 0;
 }
 
-.traffic-info ha-icon {
-  --mdc-icon-size: 20px;
-  color: var(--warning-color, #ffa726);
-  flex-shrink: 0;
-}
-
-.traffic-info-category {
-  font-weight: 600;
+.traffic-info + .traffic-info {
+  border-top: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
 }

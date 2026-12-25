@@ -13,11 +13,19 @@ ha-card {
   gap: var(--ha-space-1, 4px);
 }
 
-.stop > span {
+.stop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ha-space-2, 8px);
+}
+
+.stop-header > span {
   font-weight: 600;
   font-size: var(--ha-font-size-s, 12px);
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  line-height: 1;
   color: var(--secondary-text-color);
 }
 

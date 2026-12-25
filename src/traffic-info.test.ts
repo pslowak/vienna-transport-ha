@@ -1,26 +1,79 @@
 import { nothing } from "lit";
 import { describe, expect, it } from "vitest";
-import type { TrafficInfo } from "./api.ts";
-import { renderTrafficInfos } from "./traffic-info.ts";
+import type { Line, Stop, TrafficInfo } from "./api.ts";
+import {
+    collectTrafficInfos,
+    groupTrafficInfos,
+    renderTrafficInfoChips,
+    renderTrafficInfoPanel,
+} from "./traffic-info.ts";
 
-const infos: TrafficInfo[] = [
-    { category: "elevator", description: "Elevator out of service" },
-];
+const stopInfo: TrafficInfo = {
+    category: "elevator",
+    description: "Stop elevator out of service",
+};
+const lineInfo: TrafficInfo = {
+    category: "elevator",
+    description: "Line elevator out of service",
+};
 
-describe("renderTrafficInfos", () => {
-    it("renders infos by default", () => {
-        expect(renderTrafficInfos(infos, "en")).not.toBe(nothing);
+const line: Line = { name: "U4", departures: [], traffic_infos: [lineInfo] };
+const stop = {
+    props: {},
+    lines: [line],
+    traffic_infos: [stopInfo],
+} as unknown as Stop;
+
+describe("collectTrafficInfos", () => {
+    it("collects infos of the stop and the shown lines", () => {
+        expect(collectTrafficInfos(stop, [line], true)).toEqual([
+            stopInfo,
+            lineInfo,
+        ]);
     });
 
-    it("renders infos when enabled", () => {
-        expect(renderTrafficInfos(infos, "en", true)).not.toBe(nothing);
+    it("leaves out infos of lines that are not shown", () => {
+        expect(collectTrafficInfos(stop, [], true)).toEqual([stopInfo]);
     });
 
-    it("renders nothing when disabled", () => {
-        expect(renderTrafficInfos(infos, "en", false)).toBe(nothing);
+    it("collects nothing when disabled", () => {
+        expect(collectTrafficInfos(stop, [line], false)).toEqual([]);
+    });
+});
+
+describe("groupTrafficInfos", () => {
+    it("groups infos by category", () => {
+        expect(groupTrafficInfos([stopInfo, lineInfo])).toEqual(
+            new Map([["elevator", [stopInfo, lineInfo]]]),
+        );
+    });
+
+    it("groups nothing without infos", () => {
+        expect(groupTrafficInfos([]).size).toBe(0);
+    });
+});
+
+describe("renderTrafficInfoChips", () => {
+    it("renders chips for infos", () => {
+        const groups = groupTrafficInfos([stopInfo]);
+        expect(
+            renderTrafficInfoChips(groups, undefined, () => {}, "en"),
+        ).not.toBe(nothing);
     });
 
     it("renders nothing without infos", () => {
-        expect(renderTrafficInfos([], "en")).toBe(nothing);
+        expect(
+            renderTrafficInfoChips(new Map(), undefined, () => {}, "en"),
+        ).toBe(nothing);
+    });
+});
+
+describe("renderTrafficInfoPanel", () => {
+    it("renders the infos", () => {
+        expect(renderTrafficInfoPanel([stopInfo])).not.toBe(nothing);
+    });
+
+    it("renders nothing without infos", () => {
+        expect(renderTrafficInfoPanel([])).toBe(nothing);
     });
 });
