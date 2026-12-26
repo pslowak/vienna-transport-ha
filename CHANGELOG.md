@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.5.0](https://github.com/pslowak/vienna-transport-ha/compare/v1.4.1...v1.5.0) (2026-12-25)
+
+
+### Features
+
+* **card:** select a stop for new cards ([#304](https://github.com/pslowak/vienna-transport-ha/issues/304)) ([e18850f](https://github.com/pslowak/vienna-transport-ha/commit/e18850fd88eeede5912809bfc19027817dc6a81e))
+* **card:** show traffic infos as chips ([#305](https://github.com/pslowak/vienna-transport-ha/issues/305)) ([795ff9e](https://github.com/pslowak/vienna-transport-ha/commit/795ff9e419aa0df183327431baa4393532ac6407))
+* **card:** validate entity ([#303](https://github.com/pslowak/vienna-transport-ha/issues/303)) ([6089de4](https://github.com/pslowak/vienna-transport-ha/commit/6089de496bd9d3a475f6c8b8fb116e0b7a2e1ada))
+* **card:** validate lines ([#292](https://github.com/pslowak/vienna-transport-ha/issues/292)) ([ee19d7f](https://github.com/pslowak/vienna-transport-ha/commit/ee19d7f61d595e2a80b560b8982b00df91871aa7))
+* **card:** validate max_departures ([#287](https://github.com/pslowak/vienna-transport-ha/issues/287)) ([fde0d6a](https://github.com/pslowak/vienna-transport-ha/commit/fde0d6a49cd9bdd59ccc51c4bcdb69c722c41244))
+* **card:** validate show_traffic_infos ([#294](https://github.com/pslowak/vienna-transport-ha/issues/294)) ([a93e562](https://github.com/pslowak/vienna-transport-ha/commit/a93e562fc9a6915f4cde4212a3273c859934a1c8))
+
+
+### Bug Fixes
+
+* **card:** keep new empty lines visible in the editor ([#291](https://github.com/pslowak/vienna-transport-ha/issues/291)) ([950923a](https://github.com/pslowak/vienna-transport-ha/commit/950923af7f5d8b75f80316654433b8690615ff6f))
+
 ## [1.4.1](https://github.com/pslowak/vienna-transport-ha/compare/v1.4.0...v1.4.1) (2026-11-29)
 
 
