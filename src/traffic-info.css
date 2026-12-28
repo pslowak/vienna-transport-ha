@@ -1,13 +1,13 @@
 :host {
   --traffic-info-fill: color-mix(
     in srgb,
-    var(--warning-color, #ffa726) 12%,
-    var(--ha-card-background, var(--card-background-color, #1c1c1c))
+    var(--transport-warning) 12%,
+    var(--transport-card-background)
   );
   --traffic-info-outline: color-mix(
     in srgb,
-    var(--warning-color, #ffa726) 40%,
-    var(--ha-card-background, var(--card-background-color, #1c1c1c))
+    var(--transport-warning) 40%,
+    var(--transport-card-background)
   );
 }
 
@@ -27,12 +27,8 @@
   padding: 0 6px;
   border: none;
   border-radius: 999px;
-  background: color-mix(
-    in srgb,
-    var(--warning-color, #ffa726) 16%,
-    transparent
-  );
-  color: var(--warning-color, #ffa726);
+  background: color-mix(in srgb, var(--transport-warning) 16%, transparent);
+  color: var(--transport-warning);
   font: inherit;
   font-size: var(--ha-font-size-s, 12px);
   font-weight: 500;
@@ -71,8 +67,8 @@
   min-width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--warning-color, #ffa726);
-  color: var(--card-background-color, #1c1c1c);
+  background: var(--transport-warning);
+  color: var(--transport-card-background);
   font-size: 10px;
   font-weight: 700;
 }
@@ -91,5 +87,5 @@
 }
 
 .traffic-info + .traffic-info {
-  border-top: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
+  border-top: 1px solid var(--transport-divider);
 }
