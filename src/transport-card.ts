@@ -8,6 +8,7 @@ import {
 } from "./constants.ts";
 import type { HomeAssistant, LovelaceCard } from "./ha.ts";
 import {
+    DEFAULT_SHOW_TRAFFIC_INFOS,
     resolveConfig,
     type ResolvedTransportCardConfig,
     type TransportCardConfig,
@@ -57,7 +58,7 @@ export class TransportCard extends LitElement implements LovelaceCard {
             type: "custom:transport-card",
             entity: entity ?? "",
             max_departures: 3,
-            show_traffic_infos: true,
+            show_traffic_infos: DEFAULT_SHOW_TRAFFIC_INFOS,
         };
     }
 

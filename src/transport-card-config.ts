@@ -1,6 +1,8 @@
 import type { LovelaceCardConfig } from "./ha.ts";
 import type { TranslationKey } from "./i18n.ts";
 
+export const DEFAULT_SHOW_TRAFFIC_INFOS = true;
+
 // YAML writes an option without a value as null, so null means the option is not set.
 export interface TransportCardConfig extends LovelaceCardConfig {
     type: "custom:transport-card";
@@ -71,6 +73,7 @@ export function resolveConfig(
         entity: config.entity,
         lines: Array.isArray(config.lines) ? config.lines : [],
         max_departures: config.max_departures ?? undefined,
-        show_traffic_infos: config.show_traffic_infos ?? true,
+        show_traffic_infos:
+            config.show_traffic_infos ?? DEFAULT_SHOW_TRAFFIC_INFOS,
     };
 }
