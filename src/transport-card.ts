@@ -5,6 +5,7 @@ import {
     INTEGRATION_DOMAIN,
     TRANSPORT_CARD_EDITOR_NAME,
     TRANSPORT_CARD_NAME,
+    TRANSPORT_CARD_TYPE,
 } from "./constants.ts";
 import type { HomeAssistant, LovelaceCard } from "./ha.ts";
 import {
@@ -54,7 +55,7 @@ export class TransportCard extends LitElement implements LovelaceCard {
             (id) => hass.entities[id]?.platform === INTEGRATION_DOMAIN,
         );
         return {
-            type: "custom:transport-card",
+            type: TRANSPORT_CARD_TYPE,
             entity: entity ?? "",
             max_departures: 3,
             show_traffic_infos: true,

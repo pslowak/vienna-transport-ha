@@ -1,6 +1,9 @@
 import { html, LitElement, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { TRANSPORT_CARD_EDITOR_NAME } from "./constants.ts";
+import {
+    TRANSPORT_CARD_EDITOR_NAME,
+    TRANSPORT_CARD_TYPE,
+} from "./constants.ts";
 import type { HomeAssistant, LovelaceCardEditor } from "./ha.ts";
 import {
     type ConfigErrors,
@@ -109,7 +112,7 @@ export class TransportCardEditor
         // The form keeps empty lines, e.g. the one "add line" just added,
         // so their text fields stay visible. Only the sent config drops them.
         const formConfig: TransportCardConfig = {
-            type: "custom:transport-card",
+            type: TRANSPORT_CARD_TYPE,
             entity: "",
             ...this._config,
             ...value,
