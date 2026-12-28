@@ -62,9 +62,11 @@ export function formatWait(wait: number, actual: Date, lang: string): string {
     });
 }
 
+const DELAY_FORMAT = new Intl.NumberFormat("en", { signDisplay: "always" });
+
 export function formatDelay(delay: number): string | undefined {
     if (delay === 0) {
         return undefined;
     }
-    return Intl.NumberFormat("en", { signDisplay: "always" }).format(delay);
+    return DELAY_FORMAT.format(delay);
 }
