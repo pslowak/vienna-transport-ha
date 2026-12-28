@@ -101,8 +101,8 @@ describe("t", () => {
 
         it("interpolates a number placeholder coerced to string", () => {
             expect(
-                t("card.errors.fetch_departures", "en", { message: 404 }),
-            ).toBe("Error fetching departures: 404");
+                t("card.errors.entity_not_found", "en", { entity: 404 }),
+            ).toBe("Entity 404 not found.");
         });
     });
 });
