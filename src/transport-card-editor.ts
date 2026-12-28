@@ -16,6 +16,33 @@ interface EditorSchema {
     name: keyof typeof en.editor.fields;
 }
 
+const SCHEMA = [
+    {
+        name: "entity",
+        selector: {
+            entity: { domain: "sensor" },
+        },
+    },
+    {
+        name: "max_departures",
+        selector: {
+            number: { min: 1, max: 15, mode: "box" },
+        },
+    },
+    {
+        name: "show_traffic_infos",
+        selector: {
+            boolean: {},
+        },
+    },
+    {
+        name: "lines",
+        selector: {
+            text: { multiple: true },
+        },
+    },
+];
+
 @customElement(TRANSPORT_CARD_EDITOR_NAME)
 export class TransportCardEditor
     extends LitElement
@@ -53,41 +80,12 @@ export class TransportCardEditor
                 .hass=${this.hass}
                 .data=${this._config}
                 .error=${this.translatedErrors}
-                .schema=${this.schema}
+                .schema=${SCHEMA}
                 .computeLabel=${this.computeLabel}
                 .computeHelper=${this.computeHelper}
                 @value-changed=${this.onValueChanged}
             ></ha-form>
         `;
-    }
-
-    private get schema() {
-        return [
-            {
-                name: "entity",
-                selector: {
-                    entity: { domain: "sensor" },
-                },
-            },
-            {
-                name: "max_departures",
-                selector: {
-                    number: { min: 1, max: 15, mode: "box" },
-                },
-            },
-            {
-                name: "show_traffic_infos",
-                selector: {
-                    boolean: {},
-                },
-            },
-            {
-                name: "lines",
-                selector: {
-                    text: { multiple: true },
-                },
-            },
-        ];
     }
 
     private get translatedErrors(): Record<string, string> {
