@@ -1,10 +1,23 @@
+:host {
+  --transport-card-background: var(
+    --ha-card-background,
+    var(--card-background-color, #ffffff)
+  );
+  --transport-primary-text: var(--primary-text-color, #141414);
+  --transport-secondary-text: var(--secondary-text-color, #5e5e5e);
+  --transport-secondary-background: var(--secondary-background-color, #e5e5e5);
+  --transport-divider: var(--divider-color, rgba(0, 0, 0, 0.12));
+  --transport-warning: var(--warning-color, #ffa600);
+  --transport-info: var(--info-color, #039be5);
+}
+
 ha-card {
   display: flex;
   flex-direction: column;
   gap: var(--ha-space-1, 4px);
   padding: var(--ha-space-3, 12px);
-  background: var(--ha-card-background, var(--card-background-color, white));
-  color: var(--primary-text-color, black);
+  background: var(--transport-card-background);
+  color: var(--transport-primary-text);
 }
 
 .stop {
@@ -26,7 +39,7 @@ ha-card {
   letter-spacing: 0.03em;
   text-transform: uppercase;
   line-height: 1;
-  color: var(--secondary-text-color);
+  color: var(--transport-secondary-text);
 }
 
 .line {
@@ -35,7 +48,7 @@ ha-card {
 }
 
 .line + .line {
-  border-top: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
+  border-top: 1px solid var(--transport-divider);
 }
 
 .stop > .line:last-child > .departure:last-child {

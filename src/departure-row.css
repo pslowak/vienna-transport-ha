@@ -7,7 +7,7 @@
 }
 
 .departure + .departure {
-  border-top: 1px solid var(--divider-color, rgba(128, 128, 128, 0.25));
+  border-top: 1px solid var(--transport-divider);
 }
 
 .badge {
@@ -19,12 +19,12 @@
   border-radius: var(--ha-border-radius-sm, 4px);
   font-weight: 600;
   font-size: var(--ha-font-size-s, 12px);
-  background: var(--line-bg, var(--secondary-background-color));
-  color: var(--line-fg, var(--primary-text-color));
+  background: var(--line-bg, var(--transport-secondary-background));
+  color: var(--line-fg, var(--transport-primary-text));
 }
 
 .delay {
-  color: var(--warning-color, #ff9800);
+  color: var(--transport-warning);
   font-variant-numeric: tabular-nums;
   font-size: var(--ha-font-size-s, 12px);
   margin-left: var(--ha-space-1, 4px);
@@ -47,5 +47,5 @@
 
 ha-icon[icon="mdi:snowflake"] {
   --mdc-icon-size: 14px;
-  color: var(--info-color, #4fc3f7);
+  color: var(--transport-info);
 }
