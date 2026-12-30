@@ -11,8 +11,7 @@
       "show_traffic_infos_invalid": "show_traffic_infos muss true oder false sein."
     },
     "errors": {
-      "entity_not_found": "Entität {entity} nicht gefunden.",
-      "fetch_departures": "Fehler beim Laden der Abfahrten: {message}"
+      "entity_not_found": "Entität {entity} nicht gefunden."
     },
     "state": {
       "no_departures": "Keine Abfahrten verfügbar."

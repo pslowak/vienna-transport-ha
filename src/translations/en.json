@@ -11,8 +11,7 @@
       "show_traffic_infos_invalid": "show_traffic_infos must be true or false."
     },
     "errors": {
-      "entity_not_found": "Entity {entity} not found.",
-      "fetch_departures": "Error fetching departures: {message}"
+      "entity_not_found": "Entity {entity} not found."
     },
     "state": {
       "no_departures": "No departures available"
