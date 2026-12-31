@@ -20,24 +20,14 @@ const LOCALE_REGISTRY: Record<string, TranslationVal> = {
 const DEFAULT_LANG = "en";
 
 function resolveRegistryKey(lang: string): string {
-    let candidate: string = lang.toLowerCase();
-
-    while (candidate.length > 0) {
-        if (candidate in LOCALE_REGISTRY) {
-            return candidate;
-        }
-
-        const lastHyphen = candidate.lastIndexOf("-");
-
-        if (lastHyphen === -1) {
-            // Nothing found
-            return DEFAULT_LANG;
-        }
-
-        candidate = candidate.slice(0, lastHyphen);
-    }
-
-    return DEFAULT_LANG;
+    const subtags = lang.toLowerCase().split("-");
+    const candidates = subtags.map((_, i) =>
+        subtags.slice(0, subtags.length - i).join("-"),
+    );
+    return (
+        candidates.find((candidate) => candidate in LOCALE_REGISTRY) ??
+        DEFAULT_LANG
+    );
 }
 
 function lookup(lang: string, key: string): string | undefined {

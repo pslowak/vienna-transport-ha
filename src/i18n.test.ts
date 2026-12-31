@@ -18,6 +18,14 @@ describe("t", () => {
         it("resolves de to German bundle", () => {
             expect(t("meta.locale", "de")).toBe("de");
         });
+
+        it("resolves de-Latn-AT to German bundle", () => {
+            expect(t("meta.locale", "de-Latn-AT")).toBe("de");
+        });
+
+        it("resolves an unsupported language to English bundle", () => {
+            expect(t("meta.locale", "fr-FR")).toBe("en");
+        });
     });
 
     describe("key resolution", () => {
